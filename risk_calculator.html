@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>RISK PROTOCOL</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+/* ─── Dark theme (default) ─── */
+:root {
+  --bg: #0a0a0a;
+  --card: #111111;
+  --border: #222222;
+  --text: #ffffff;
+  --text-dim: #888888;
+  --label: #555555;
+  --accent-red: #e53e3e;
+  --accent-green: #38a169;
+  --btn-bg: #ffffff;
+  --btn-color: #000000;
+  --input-bg: #0a0a0a;
+  --input-border: #222222;
+  --input-color: #ffffff;
+  --result-divider: #1a1a1a;
+}
+
+[data-theme="light"] {
+  --bg: #f5f5f5;
+  --card: #ffffff;
+  --border: #dddddd;
+  --text: #111111;
+  --text-dim: #444444;
+  --label: #888888;
+  --accent-red: #c0392b;
+  --accent-green: #27ae60;
+  --btn-bg: #111111;
+  --btn-color: #ffffff;
+  --input-bg: #ffffff;
+  --input-border: #cccccc;
+  --input-color: #111111;
+  --result-divider: #eeeeee;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Courier New", monospace;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 20px;
+  transition: background 0.2s, color 0.2s;
+}
+
+/* ─── Theme toggle ─── */
+.toggle-row {
+  width: 100%;
+  max-width: 400px;
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 12px;
+}
+.toggle-btn {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 6px 14px;
+  cursor: pointer;
+  font-family: "Courier New", monospace;
+  font-size: 12px;
+  color: var(--text-dim);
+  letter-spacing: 1px;
+  transition: all 0.2s;
+}
+.toggle-btn:hover { color: var(--text); border-color: var(--text-dim); }
+
+/* ─── Title ─── */
+h1 {
+  font-size: 18px;
+  letter-spacing: 4px;
+  color: var(--text);
+  margin-bottom: 20px;
+  text-align: center;
+}
+
+/* ─── Card ─── */
+.section {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 16px;
+  width: 100%;
+  max-width: 400px;
+  margin-bottom: 16px;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+/* ─── Section title ─── */
+.section-title {
+  color: var(--label);
+  font-size: 11px;
+  letter-spacing: 2px;
+  margin-bottom: 12px;
+}
+
+/* ─── Direction buttons ─── */
+.dir-row {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.dir-btn {
+  flex: 1;
+  padding: 10px;
+  border: 1px solid var(--border);
+  background: var(--input-bg);
+  color: var(--text-dim);
+  font-family: "Courier New", monospace;
+  font-size: 13px;
+  letter-spacing: 2px;
+  cursor: pointer;
+  border-radius: 4px;
+  transition: all 0.2s;
+}
+.dir-btn.active-short {
+  border-color: var(--accent-red);
+  color: var(--accent-red);
+  background: rgba(229,62,62,0.08);
+}
+[data-theme="light"] .dir-btn.active-short {
+  background: rgba(192,57,43,0.08);
+}
+.dir-btn.active-long {
+  border-color: var(--accent-green);
+  color: var(--accent-green);
+  background: rgba(56,161,105,0.08);
+}
+[data-theme="light"] .dir-btn.active-long {
+  background: rgba(39,174,96,0.08);
+}
+
+/* ─── Input rows ─── */
+.input-row { margin-bottom: 10px; }
+.input-label {
+  color: var(--label);
+  font-size: 10px;
+  letter-spacing: 1px;
+  margin-bottom: 4px;
+}
+.input-field {
+  width: 100%;
+  background: var(--input-bg);
+  border: 1px solid var(--input-border);
+  border-radius: 4px;
+  color: var(--input-color);
+  font-family: "Courier New", monospace;
+  font-size: 16px;
+  font-weight: bold;
+  padding: 10px 12px;
+  text-align: center;
+  outline: none;
+  transition: border-color 0.2s, background 0.2s, color 0.2s;
+}
+.input-field:focus { border-color: var(--text-dim); }
+
+/* ─── Calculate button ─── */
+.calc-btn {
+  width: 100%;
+  padding: 14px;
+  background: var(--btn-bg);
+  color: var(--btn-color);
+  font-family: "Courier New", monospace;
+  font-size: 13px;
+  font-weight: bold;
+  letter-spacing: 3px;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  margin-top: 8px;
+  transition: opacity 0.2s;
+}
+.calc-btn:active { opacity: 0.7; }
+
+/* ─── Results ─── */
+.result-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--result-divider);
+}
+.result-row:last-child { border-bottom: none; }
+.result-label { color: var(--label); font-size: 11px; letter-spacing: 1px; }
+.result-value {
+  font-size: 15px;
+  font-weight: bold;
+  letter-spacing: 1px;
+}
+.result-value.red { color: var(--accent-red); }
+.result-value.green { color: var(--accent-green); }
+.result-value.highlight { color: var(--text); font-size: 18px; }
+
+/* ─── Error ─── */
+.error-msg {
+  color: var(--accent-red);
+  font-size: 12px;
+  text-align: center;
+  padding: 10px;
+  letter-spacing: 1px;
+}
+</style>
+</head>
+<body>
+
+<div class="toggle-row">
+  <button class="toggle-btn" id="themeBtn" onclick="toggleTheme()">◐ LIGHT</button>
+</div>
+
+<h1>◈ RISK PROTOCOL ◈</h1>
+
+<div class="section">
+  <div class="section-title">DIRECTION</div>
+  <div class="dir-row">
+    <button class="dir-btn active-short" id="btn-short" onclick="setDir('SHORT')">SHORT</button>
+    <button class="dir-btn" id="btn-long" onclick="setDir('LONG')">LONG</button>
+  </div>
+
+  <div class="input-row">
+    <div class="input-label">RISK AMOUNT (U)</div>
+    <input class="input-field" id="risk" value="10.0" type="number" step="any">
+  </div>
+  <div class="input-row">
+    <div class="input-label">ENTRY PRICE</div>
+    <input class="input-field" id="entry" value="2317.0" type="number" step="any">
+  </div>
+  <div class="input-row">
+    <div class="input-label">STRUCT PRICE</div>
+    <input class="input-field" id="struct" value="2322.0" type="number" step="any">
+  </div>
+  <div class="input-row">
+    <div class="input-label">ATR VALUE</div>
+    <input class="input-field" id="atr" value="5.0" type="number" step="any">
+  </div>
+  <div class="input-row">
+    <div class="input-label">ATR MULTIPLIER</div>
+    <input class="input-field" id="mult" value="1.5" type="number" step="any">
+  </div>
+
+  <button class="calc-btn" onclick="calculate()">CALCULATE</button>
+</div>
+
+<div class="section">
+  <div class="section-title">RESULT</div>
+  <div class="result-row">
+    <span class="result-label">STOP LOSS</span>
+    <span class="result-value red" id="sl">---</span>
+  </div>
+  <div class="result-row">
+    <span class="result-label">DISTANCE</span>
+    <span class="result-value" id="dist">---</span>
+  </div>
+  <div class="result-row">
+    <span class="result-label">POSITION SIZE</span>
+    <span class="result-value highlight" id="pos">---</span>
+  </div>
+  <div id="error" class="error-msg" style="display:none"></div>
+</div>
+
+<script>
+let direction = 'SHORT';
+let isDark = true;
+
+function setDir(d) {
+  direction = d;
+  document.getElementById('btn-short').className = 'dir-btn' + (d === 'SHORT' ? ' active-short' : '');
+  document.getElementById('btn-long').className = 'dir-btn' + (d === 'LONG' ? ' active-long' : '');
+  calculate();
+}
+
+function toggleTheme() {
+  isDark = !isDark;
+  if (isDark) {
+    document.documentElement.removeAttribute('data-theme');
+    document.getElementById('themeBtn').textContent = '◐ LIGHT';
+  } else {
+    document.documentElement.setAttribute('data-theme', 'light');
+    document.getElementById('themeBtn').textContent = '◑ DARK';
+  }
+}
+
+function calculate() {
+  try {
+    document.getElementById('error').style.display = 'none';
+    const risk = parseFloat(document.getElementById('risk').value);
+    const entry = parseFloat(document.getElementById('entry').value);
+    const struct = parseFloat(document.getElementById('struct').value);
+    const atr = parseFloat(document.getElementById('atr').value);
+    const mult = parseFloat(document.getElementById('mult').value);
+
+    let sl;
+    if (direction === 'SHORT') {
+      sl = struct + (atr * mult);
+      document.getElementById('sl').className = 'result-value red';
+    } else {
+      sl = struct - (atr * mult);
+      document.getElementById('sl').className = 'result-value green';
+    }
+
+    const dist = Math.abs(entry - sl) / entry;
+    const posSize = dist > 0 ? risk / dist : 0;
+
+    document.getElementById('sl').textContent = sl.toFixed(2);
+    document.getElementById('dist').textContent = (dist * 100).toFixed(2) + '%';
+    document.getElementById('pos').textContent = posSize.toFixed(2) + ' U';
+  } catch (e) {
+    const errEl = document.getElementById('error');
+    errEl.textContent = 'INPUT ERROR';
+    errEl.style.display = 'block';
+    document.getElementById('sl').textContent = '---';
+    document.getElementById('dist').textContent = '---';
+    document.getElementById('pos').textContent = '---';
+  }
+}
+
+// Auto-calculate on input change
+const inputs = ['risk','entry','struct','atr','mult'];
+inputs.forEach(id => {
+  document.getElementById(id).addEventListener('input', calculate);
+});
+calculate();
+</script>
+
+</body>
+</html>
